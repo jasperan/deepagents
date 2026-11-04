@@ -1,5 +1,4 @@
-import type {Panel} from '../data/videos';
-import type {ThemeName} from '../design/tokens';
+import type {Panel as PanelData} from '../data/videos';
 import {CalloutPanel} from './CalloutPanel';
 import {CodeWindow} from './CodeWindow';
 import {ComparisonPanel} from './ComparisonPanel';
@@ -8,22 +7,22 @@ import {FlowPanel} from './FlowPanel';
 import {PathRouterDiagram} from './PathRouterDiagram';
 import {TerminalWindow} from './TerminalWindow';
 
-export const PanelRenderer = ({panel, theme}: {panel: Panel; theme: ThemeName}) => {
+export const PanelRenderer = ({panel}: {panel: PanelData}) => {
   switch (panel.kind) {
     case 'code':
-      return <CodeWindow {...panel} theme={theme} />;
+      return <CodeWindow {...panel} />;
     case 'terminal':
-      return <TerminalWindow {...panel} theme={theme} />;
+      return <TerminalWindow {...panel} />;
     case 'table':
-      return <DatabaseTable {...panel} theme={theme} />;
+      return <DatabaseTable {...panel} />;
     case 'callout':
-      return <CalloutPanel {...panel} theme={theme} />;
+      return <CalloutPanel {...panel} />;
     case 'comparison':
-      return <ComparisonPanel {...panel} theme={theme} />;
+      return <ComparisonPanel {...panel} />;
     case 'flow':
-      return <FlowPanel {...panel} theme={theme} />;
+      return <FlowPanel {...panel} />;
     case 'router':
-      return <PathRouterDiagram {...panel} theme={theme} />;
+      return <PathRouterDiagram {...panel} />;
     default:
       return null;
   }

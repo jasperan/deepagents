@@ -1,26 +1,24 @@
 import {useCurrentFrame} from 'remotion';
 
 import {fonts} from '../design/typography';
-import {palette, spacing, themeMap, type ThemeName} from '../design/tokens';
+import {motion, palette, spacing} from '../design/tokens';
 import {fadeIn, slideUp} from '../utils/animation';
+import {padVideoNumber} from '../utils/format';
 
 export const VerticalHeader = ({
   number,
   kicker,
   hook,
   subhook,
-  theme,
 }: {
   number: number;
   kicker: string;
   hook: string;
   subhook: string;
-  theme: ThemeName;
 }) => {
   const frame = useCurrentFrame();
-  const colors = themeMap[theme];
   const opacity = fadeIn(frame, 0, 14);
-  const shift = slideUp(frame, 0, 20, 14);
+  const shift = slideUp(frame, 0, motion.rise, 14);
 
   return (
     <div
@@ -32,45 +30,20 @@ export const VerticalHeader = ({
         transform: `translateY(${shift}px)`,
       }}
     >
-      <div style={{display: 'flex', gap: 12, flexWrap: 'wrap'}}>
-        <div
-          style={{
-            padding: '10px 16px',
-            borderRadius: 999,
-            background: 'rgba(255,255,255,0.06)',
-            boxShadow: `inset 0 0 0 1px ${colors.accent}`,
-            color: colors.accent,
-            fontFamily: fonts.mono,
-            fontSize: 18,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {String(number).padStart(2, '0')} / 10
-        </div>
-        <div
-          style={{
-            padding: '10px 16px',
-            borderRadius: 999,
-            background: 'rgba(255,255,255,0.04)',
-            color: palette.textDim,
-            fontFamily: fonts.mono,
-            fontSize: 18,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {kicker}
-        </div>
+      <div style={{display: 'flex', alignItems: 'center', gap: 12, fontFamily: fonts.mono, fontSize: 20, color: palette.textMute}}>
+        <span style={{color: palette.accentText}}>{padVideoNumber(number)}</span>
+        <span>/ 10</span>
+        <span style={{color: palette.borderStrong}}>·</span>
+        <span>{kicker}</span>
       </div>
       <div
         style={{
           color: palette.text,
           fontFamily: fonts.display,
-          fontSize: 92,
-          lineHeight: 0.98,
-          letterSpacing: '-0.06em',
-          fontWeight: 700,
+          fontSize: 82,
+          lineHeight: 1.02,
+          letterSpacing: '-0.02em',
+          fontWeight: 600,
         }}
       >
         {hook}
@@ -80,7 +53,7 @@ export const VerticalHeader = ({
           color: palette.textDim,
           fontFamily: fonts.body,
           fontSize: 28,
-          lineHeight: 1.3,
+          lineHeight: 1.35,
           maxWidth: 880,
         }}
       >

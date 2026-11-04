@@ -2,23 +2,17 @@ import type {ReactNode} from 'react';
 
 import {AbsoluteFill} from 'remotion';
 
-import {AnimatedBackground} from './AnimatedBackground';
+import {SceneBackdrop} from './SceneBackdrop';
 import {fonts} from '../design/typography';
-import {palette, type ThemeName} from '../design/tokens';
+import {palette} from '../design/tokens';
 
-export const VerticalPhoneFrame = ({
-  theme,
-  children,
-}: {
-  theme: ThemeName;
-  children: ReactNode;
-}) => {
+export const VerticalPhoneFrame = ({children}: {children: ReactNode}) => {
   return (
     <AbsoluteFill>
-      <AnimatedBackground theme={theme} />
+      <SceneBackdrop />
       <AbsoluteFill
         style={{
-          padding: '88px 54px 72px',
+          padding: '88px 56px 72px',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -28,20 +22,19 @@ export const VerticalPhoneFrame = ({
         <div
           style={{
             position: 'absolute',
-            left: 54,
-            right: 54,
-            bottom: 28,
+            left: 56,
+            right: 56,
+            bottom: 32,
             display: 'flex',
             justifyContent: 'space-between',
             color: palette.textMute,
             fontFamily: fonts.mono,
             fontSize: 16,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           <span>deepagents-oracle</span>
-          <span>9:16 social</span>
+          <span>9:16</span>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

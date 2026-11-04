@@ -12,72 +12,49 @@ export const SOCIAL_CANVAS = {
   fps: 30,
 } as const;
 
+// One graphite ramp, a half step cool so the machine room reads steel rather than blue.
 export const palette = {
-  bg: '#070B14',
-  bgSoft: '#101827',
-  panel: 'rgba(10, 16, 28, 0.72)',
-  panelStrong: 'rgba(12, 18, 32, 0.92)',
-  panelBorder: 'rgba(255,255,255,0.10)',
-  text: '#F4F7FB',
-  textDim: 'rgba(244,247,251,0.70)',
-  textMute: 'rgba(244,247,251,0.50)',
-  oracle: '#F80000',
-  oracleSoft: '#FF6A5A',
-  cyan: '#4ED8FF',
-  blue: '#4D7CFE',
-  violet: '#8B6CFF',
-  green: '#59F6B4',
-  gold: '#F8C04A',
-  warning: '#FF9B61',
-  shadow: '0 28px 80px rgba(0, 0, 0, 0.45)',
-  shadowSoft: '0 16px 48px rgba(0, 0, 0, 0.28)',
+  bg: '#0E1116',
+  bgTop: '#151A21',
+  raised: '#151A21',
+  elevated: '#1D232C',
+  inset: '#090C10',
+  border: 'rgba(238,242,246,0.08)',
+  borderStrong: 'rgba(238,242,246,0.16)',
+  text: '#E8EBEF',
+  textDim: 'rgba(232,235,239,0.72)',
+  textMute: 'rgba(232,235,239,0.48)',
+  // Oracle red. `accent` draws rules and fills, `accentText` carries text at 4.5:1 on graphite.
+  accent: '#C74634',
+  accentText: '#EE6C55',
+  ok: '#4CC38A',
+  warn: '#E0A94A',
+  fail: '#E5484D',
 } as const;
 
-export const themeMap = {
-  oracle: {
-    accent: palette.oracle,
-    accent2: palette.oracleSoft,
-    glow: 'rgba(248, 0, 0, 0.35)',
-  },
-  vector: {
-    accent: palette.cyan,
-    accent2: palette.blue,
-    glow: 'rgba(78, 216, 255, 0.35)',
-  },
-  cloud: {
-    accent: palette.blue,
-    accent2: palette.violet,
-    glow: 'rgba(77, 124, 254, 0.35)',
-  },
-  gold: {
-    accent: palette.gold,
-    accent2: palette.oracleSoft,
-    glow: 'rgba(248, 192, 74, 0.32)',
-  },
-  violet: {
-    accent: palette.violet,
-    accent2: palette.cyan,
-    glow: 'rgba(139, 108, 255, 0.32)',
-  },
-} as const;
-
-export type ThemeName = keyof typeof themeMap;
+// The campaign keeps one accent. A theme now only selects the audio bed.
+export type ThemeName = 'oracle' | 'vector' | 'cloud' | 'gold' | 'violet';
 
 export const spacing = {
-  xs: 10,
+  xs: 8,
   sm: 16,
   md: 24,
   lg: 32,
   xl: 48,
   xxl: 64,
-  xxxl: 88,
+  xxxl: 96,
 } as const;
 
 export const radii = {
-  sm: 18,
-  md: 26,
-  lg: 34,
-  pill: 999,
+  control: 8,
+  panel: 16,
+} as const;
+
+export const motion = {
+  curve: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  // Entering elements rise at most this far.
+  rise: 10,
+  caretBlinkFrames: 15,
 } as const;
 
 export const sceneDurations = {

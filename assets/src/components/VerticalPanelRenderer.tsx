@@ -4,69 +4,37 @@ import {useCurrentFrame} from 'remotion';
 
 import type {Panel} from '../data/videos';
 import {fonts} from '../design/typography';
-import {palette, spacing, themeMap, type ThemeName} from '../design/tokens';
+import {palette, radii, spacing} from '../design/tokens';
 import {fadeIn, slideUp} from '../utils/animation';
-import {GlassPanel} from './GlassPanel';
+import {Panel as PanelSurface, PanelLabel} from './Panel';
 
-const accentForTone = (theme: ThemeName, tone?: 'oracle' | 'vector' | 'cloud') => {
-  if (tone === 'vector') {
-    return themeMap.vector.accent;
-  }
-
-  if (tone === 'cloud') {
-    return themeMap.cloud.accent;
-  }
-
-  return themeMap[theme].accent;
-};
-
-const PanelShell = ({
-  title,
-  theme,
-  children,
-}: {
-  title: string;
-  theme: ThemeName;
-  children: ReactNode;
-}) => {
-  const colors = themeMap[theme];
-
+const PanelShell = ({title, children}: {title: string; children: ReactNode}) => {
   return (
-    <GlassPanel
+    <PanelSurface
       style={{
-        padding: 26,
+        padding: `24px 24px 28px`,
         display: 'flex',
         flexDirection: 'column',
-        gap: spacing.lg,
-        minHeight: 760,
+        gap: spacing.md,
+        minHeight: 700,
       }}
     >
-      <div
-        style={{
-          color: colors.accent,
-          fontFamily: fonts.mono,
-          fontSize: 18,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-        }}
-      >
-        {title}
-      </div>
+      <PanelLabel>{title}</PanelLabel>
       {children}
-    </GlassPanel>
+    </PanelSurface>
   );
 };
 
-const CodePanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'code'}>; theme: ThemeName}) => {
+const CodePanelView = ({panel}: {panel: Extract<Panel, {kind: 'code'}>}) => {
   const frame = useCurrentFrame();
   const highlights = new Set(panel.highlight ?? []);
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+    <PanelShell title={panel.title}>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
         {panel.lines.slice(0, 6).map((line, index) => {
           const opacity = fadeIn(frame, 6 + index * 4, 10);
-          const shift = slideUp(frame, 6 + index * 4, 14, 10);
+          const shift = slideUp(frame, 6 + index * 4, 6, 10);
           const isHot = highlights.has(index);
 
           return (
@@ -74,32 +42,26 @@ const CodePanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'code'}>; t
               key={`${index}-${line}`}
               style={{
                 display: 'grid',
-                gridTemplateColumns: '48px 1fr',
-                gap: 16,
-                padding: '10px 12px',
-                borderRadius: 18,
-                background: isHot ? 'rgba(78,216,255,0.08)' : 'rgba(255,255,255,0.03)',
-                boxShadow: isHot ? `inset 0 0 0 1px ${themeMap[theme].accent}` : 'none',
+                gridTemplateColumns: '40px 1fr',
+                gap: 12,
+                padding: '12px 0',
+                paddingLeft: isHot ? 12 : 0,
+                borderTop: `1px solid ${palette.border}`,
+                background: isHot ? palette.elevated : 'transparent',
+                boxShadow: isHot ? `inset 2px 0 0 ${palette.accent}` : 'none',
                 opacity,
                 transform: `translateY(${shift}px)`,
               }}
             >
-              <div
-                style={{
-                  color: palette.textMute,
-                  fontFamily: fonts.mono,
-                  fontSize: 18,
-                  textAlign: 'right',
-                }}
-              >
+              <div style={{color: palette.textMute, fontFamily: fonts.mono, fontSize: 18, lineHeight: 1.6, textAlign: 'right'}}>
                 {index + 1}
               </div>
               <div
                 style={{
-                  color: palette.text,
+                  color: isHot ? palette.text : palette.textDim,
                   fontFamily: fonts.mono,
-                  fontSize: 24,
-                  lineHeight: 1.45,
+                  fontSize: 22,
+                  lineHeight: 1.6,
                   whiteSpace: 'pre-wrap',
                 }}
               >
@@ -113,52 +75,48 @@ const CodePanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'code'}>; t
   );
 };
 
-const TerminalPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'terminal'}>; theme: ThemeName}) => {
+const TerminalPanelView = ({panel}: {panel: Extract<Panel, {kind: 'terminal'}>}) => {
   const frame = useCurrentFrame();
-  const colors = themeMap[theme];
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
+    <PanelShell title={panel.title}>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
         {panel.lines.map((line, index) => {
           const opacity = fadeIn(frame, 6 + index * 6, 10);
-          const shift = slideUp(frame, 6 + index * 6, 14, 10);
+          const shift = slideUp(frame, 6 + index * 6, 6, 10);
+          const isCommand = line.kind === 'command';
           const color =
-            line.kind === 'command'
-              ? colors.accent
-              : line.kind === 'success'
-                ? palette.green
-                : line.kind === 'warning'
-                  ? palette.warning
-                  : line.kind === 'note'
-                    ? palette.textMute
+            line.kind === 'success'
+              ? palette.ok
+              : line.kind === 'warning'
+                ? palette.warn
+                : line.kind === 'note'
+                  ? palette.textMute
+                  : line.kind === 'command'
+                    ? palette.text
                     : palette.textDim;
 
           return (
             <div
               key={`${index}-${line.text}`}
               style={{
-                display: 'flex',
+                display: 'grid',
+                gridTemplateColumns: '20px 1fr',
                 gap: 12,
+                padding: '12px 0',
+                borderTop: `1px solid ${palette.border}`,
                 opacity,
                 transform: `translateY(${shift}px)`,
               }}
             >
-              <div
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 999,
-                  background: color,
-                  marginTop: 12,
-                  flexShrink: 0,
-                }}
-              />
+              <div style={{color: palette.accentText, fontFamily: fonts.mono, fontSize: 22, lineHeight: 1.45}}>
+                {isCommand ? '›' : ''}
+              </div>
               <div
                 style={{
                   color,
                   fontFamily: fonts.mono,
-                  fontSize: 24,
+                  fontSize: 22,
                   lineHeight: 1.45,
                   whiteSpace: 'pre-wrap',
                 }}
@@ -173,59 +131,44 @@ const TerminalPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'termin
   );
 };
 
-const CalloutPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'callout'}>; theme: ThemeName}) => {
+const CalloutPanelView = ({panel}: {panel: Extract<Panel, {kind: 'callout'}>}) => {
   const frame = useCurrentFrame();
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
+    <PanelShell title={panel.title}>
       <div
         style={{
           color: palette.text,
           fontFamily: fonts.display,
-          fontSize: 52,
-          lineHeight: 1.08,
-          letterSpacing: '-0.05em',
-          fontWeight: 700,
+          fontSize: 44,
+          lineHeight: 1.12,
+          letterSpacing: '-0.01em',
+          fontWeight: 600,
         }}
       >
         {panel.body}
       </div>
       {panel.bullets ? (
-        <div style={{display: 'flex', flexDirection: 'column', gap: 14}}>
+        <div style={{display: 'flex', flexDirection: 'column'}}>
           {panel.bullets.map((bullet, index) => {
             const opacity = fadeIn(frame, 8 + index * 4, 10);
-            const shift = slideUp(frame, 8 + index * 4, 12, 10);
+            const shift = slideUp(frame, 8 + index * 4, 6, 10);
 
             return (
               <div
                 key={bullet}
                 style={{
-                  display: 'flex',
-                  gap: 12,
+                  color: palette.textDim,
+                  fontFamily: fonts.body,
+                  fontSize: 22,
+                  lineHeight: 1.4,
+                  padding: '12px 0',
+                  borderTop: `1px solid ${palette.border}`,
                   opacity,
                   transform: `translateY(${shift}px)`,
                 }}
               >
-                <div
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 999,
-                    background: themeMap[theme].accent,
-                    marginTop: 12,
-                    flexShrink: 0,
-                  }}
-                />
-                <div
-                  style={{
-                    color: palette.textDim,
-                    fontFamily: fonts.body,
-                    fontSize: 26,
-                    lineHeight: 1.35,
-                  }}
-                >
-                  {bullet}
-                </div>
+                {bullet}
               </div>
             );
           })}
@@ -234,16 +177,11 @@ const CalloutPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'callout
       {panel.stat ? (
         <div
           style={{
-            alignSelf: 'flex-start',
-            padding: '14px 18px',
-            borderRadius: 999,
-            background: 'rgba(255,255,255,0.05)',
-            boxShadow: `inset 0 0 0 1px ${themeMap[theme].accent}`,
-            color: themeMap[theme].accent,
+            color: palette.accentText,
             fontFamily: fonts.mono,
-            fontSize: 18,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
+            fontSize: 22,
+            paddingTop: 14,
+            borderTop: `1px solid ${palette.border}`,
           }}
         >
           {panel.stat}
@@ -253,15 +191,15 @@ const CalloutPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'callout
   );
 };
 
-const TablePanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'table'}>; theme: ThemeName}) => {
+const TablePanelView = ({panel}: {panel: Extract<Panel, {kind: 'table'}>}) => {
   const frame = useCurrentFrame();
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 14}}>
+    <PanelShell title={panel.title}>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
         {panel.rows.map((row, index) => {
           const opacity = fadeIn(frame, 8 + index * 4, 10);
-          const shift = slideUp(frame, 8 + index * 4, 12, 10);
+          const shift = slideUp(frame, 8 + index * 4, 6, 10);
           const hot = panel.highlightRow === index;
 
           return (
@@ -270,33 +208,26 @@ const TablePanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'table'}>;
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
-                padding: '18px 18px',
-                borderRadius: 20,
-                background: hot ? 'rgba(248,0,0,0.08)' : 'rgba(255,255,255,0.04)',
-                boxShadow: hot ? `inset 0 0 0 1px ${themeMap[theme].accent}` : `inset 0 0 0 1px ${palette.panelBorder}`,
+                gap: 8,
+                padding: '16px 0',
+                paddingLeft: hot ? 12 : 0,
+                borderTop: `1px solid ${palette.border}`,
+                background: hot ? palette.elevated : 'transparent',
+                boxShadow: hot ? `inset 2px 0 0 ${palette.accent}` : 'none',
                 opacity,
                 transform: `translateY(${shift}px)`,
               }}
             >
               {row.map((cell, cellIndex) => (
                 <div key={`${cellIndex}-${cell}`} style={{display: 'flex', flexDirection: 'column', gap: 4}}>
-                  <div
-                    style={{
-                      color: palette.textMute,
-                      fontFamily: fonts.mono,
-                      fontSize: 16,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
+                  <div style={{color: palette.textMute, fontFamily: fonts.mono, fontSize: 18, letterSpacing: '0.02em'}}>
                     {panel.columns[cellIndex]}
                   </div>
                   <div
                     style={{
-                      color: palette.text,
+                      color: hot ? palette.text : palette.textDim,
                       fontFamily: cellIndex === 0 ? fonts.mono : fonts.body,
-                      fontSize: 24,
+                      fontSize: 22,
                       lineHeight: 1.3,
                     }}
                   >
@@ -312,31 +243,30 @@ const TablePanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'table'}>;
   );
 };
 
-const ComparisonPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'comparison'}>; theme: ThemeName}) => {
+const ComparisonPanelView = ({panel}: {panel: Extract<Panel, {kind: 'comparison'}>}) => {
   const frame = useCurrentFrame();
 
   const renderBucket = (title: string, items: string[], tone: 'left' | 'right') => {
-    const accent = tone === 'right' ? themeMap[theme].accent : palette.textMute;
+    const isRight = tone === 'right';
 
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 12,
-          padding: '18px 18px',
-          borderRadius: 20,
-          background: 'rgba(255,255,255,0.04)',
-          boxShadow: tone === 'right' ? `inset 0 0 0 1px ${themeMap[theme].accent}` : `inset 0 0 0 1px ${palette.panelBorder}`,
+          padding: '16px 20px',
+          borderRadius: radii.control,
+          background: isRight ? palette.elevated : palette.inset,
+          border: `1px solid ${isRight ? palette.borderStrong : palette.border}`,
         }}
       >
         <div
           style={{
-            color: accent,
+            color: isRight ? palette.text : palette.textMute,
             fontFamily: fonts.mono,
-            fontSize: 17,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
+            fontSize: 18,
+            paddingBottom: 10,
+            borderBottom: `1px solid ${palette.border}`,
           }}
         >
           {title}
@@ -345,13 +275,14 @@ const ComparisonPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'comp
           <div
             key={item}
             style={{
-              color: palette.text,
+              color: isRight ? palette.text : palette.textDim,
               fontFamily: fonts.body,
-              fontSize: 24,
-              lineHeight: 1.32,
+              fontSize: 22,
+              lineHeight: 1.35,
+              padding: '12px 0',
             }}
           >
-            • {item}
+            {item}
           </div>
         ))}
       </div>
@@ -359,7 +290,7 @@ const ComparisonPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'comp
   };
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
+    <PanelShell title={panel.title}>
       <div style={{display: 'flex', flexDirection: 'column', gap: 16, opacity: fadeIn(frame, 6, 10)}}>
         {renderBucket(panel.leftTitle, panel.leftItems, 'left')}
         {renderBucket(panel.rightTitle, panel.rightItems, 'right')}
@@ -368,64 +299,47 @@ const ComparisonPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'comp
   );
 };
 
-const FlowPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'flow'}>; theme: ThemeName}) => {
+const FlowPanelView = ({panel}: {panel: Extract<Panel, {kind: 'flow'}>}) => {
   const frame = useCurrentFrame();
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
+    <PanelShell title={panel.title}>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
         {panel.steps.map((step, index) => {
           const opacity = fadeIn(frame, 8 + index * 4, 10);
-          const shift = slideUp(frame, 8 + index * 4, 12, 10);
-          const accent = accentForTone(theme, step.tone);
+          const shift = slideUp(frame, 8 + index * 4, 6, 10);
 
           return (
             <div
               key={`${step.title}-${index}`}
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-                padding: '18px 18px',
-                borderRadius: 20,
-                background: 'rgba(255,255,255,0.05)',
-                boxShadow: `inset 0 0 0 1px ${accent}`,
+                display: 'grid',
+                gridTemplateColumns: '28px 1fr',
+                gap: 12,
+                padding: '18px 0',
+                borderTop: `1px solid ${palette.border}`,
                 opacity,
                 transform: `translateY(${shift}px)`,
               }}
             >
-              <div
-                style={{
-                  color: accent,
-                  fontFamily: fonts.mono,
-                  fontSize: 16,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {step.eyebrow}
+              <div style={{color: palette.textMute, fontFamily: fonts.mono, fontSize: 18, lineHeight: 1.5}}>
+                {String(index + 1).padStart(2, '0')}
               </div>
-              <div
-                style={{
-                  color: palette.text,
-                  fontFamily: fonts.display,
-                  fontSize: 34,
-                  lineHeight: 1.06,
-                  letterSpacing: '-0.04em',
-                  fontWeight: 700,
-                }}
-              >
-                {step.title}
-              </div>
-              <div
-                style={{
-                  color: palette.textDim,
-                  fontFamily: fonts.body,
-                  fontSize: 24,
-                  lineHeight: 1.32,
-                }}
-              >
-                {step.body}
+              <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                <div
+                  style={{
+                    color: palette.text,
+                    fontFamily: fonts.display,
+                    fontSize: 30,
+                    lineHeight: 1.1,
+                    fontWeight: 600,
+                  }}
+                >
+                  {step.title}
+                </div>
+                <div style={{color: palette.textDim, fontFamily: fonts.body, fontSize: 22, lineHeight: 1.35}}>
+                  {step.body}
+                </div>
               </div>
             </div>
           );
@@ -435,16 +349,15 @@ const FlowPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'flow'}>; t
   );
 };
 
-const RouterPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'router'}>; theme: ThemeName}) => {
+const RouterPanelView = ({panel}: {panel: Extract<Panel, {kind: 'router'}>}) => {
   const frame = useCurrentFrame();
 
   return (
-    <PanelShell title={panel.title} theme={theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 14}}>
+    <PanelShell title={panel.title}>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
         {panel.routes.map((route, index) => {
           const opacity = fadeIn(frame, 8 + index * 4, 10);
-          const shift = slideUp(frame, 8 + index * 4, 12, 10);
-          const accent = accentForTone(theme, route.tone);
+          const shift = slideUp(frame, 8 + index * 4, 6, 10);
 
           return (
             <div
@@ -452,35 +365,16 @@ const RouterPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'router'}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
-                padding: '16px 18px',
-                borderRadius: 20,
-                background: 'rgba(255,255,255,0.05)',
-                boxShadow: `inset 0 0 0 1px ${accent}`,
+                gap: 8,
+                padding: '16px 0',
+                borderTop: `1px solid ${palette.border}`,
                 opacity,
                 transform: `translateY(${shift}px)`,
               }}
             >
-              <div
-                style={{
-                  color: accent,
-                  fontFamily: fonts.mono,
-                  fontSize: 17,
-                  letterSpacing: '0.12em',
-                }}
-              >
-                {route.path}
-              </div>
-              <div
-                style={{
-                  color: palette.text,
-                  fontFamily: fonts.display,
-                  fontSize: 30,
-                  lineHeight: 1.08,
-                  fontWeight: 700,
-                }}
-              >
-                ↓ {route.target}
+              <div style={{color: palette.textMute, fontFamily: fonts.mono, fontSize: 18}}>{route.path}</div>
+              <div style={{color: palette.text, fontFamily: fonts.body, fontSize: 24, lineHeight: 1.15, fontWeight: 500}}>
+                {route.target}
               </div>
             </div>
           );
@@ -490,8 +384,10 @@ const RouterPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'router'}
             style={{
               color: palette.textDim,
               fontFamily: fonts.body,
-              fontSize: 24,
-              lineHeight: 1.32,
+              fontSize: 22,
+              lineHeight: 1.35,
+              paddingTop: 16,
+              borderTop: `1px solid ${palette.border}`,
             }}
           >
             {panel.footer}
@@ -502,22 +398,22 @@ const RouterPanelView = ({panel, theme}: {panel: Extract<Panel, {kind: 'router'}
   );
 };
 
-export const VerticalPanelRenderer = ({panel, theme}: {panel: Panel; theme: ThemeName}) => {
+export const VerticalPanelRenderer = ({panel}: {panel: Panel}) => {
   switch (panel.kind) {
     case 'code':
-      return <CodePanelView panel={panel} theme={theme} />;
+      return <CodePanelView panel={panel} />;
     case 'terminal':
-      return <TerminalPanelView panel={panel} theme={theme} />;
+      return <TerminalPanelView panel={panel} />;
     case 'callout':
-      return <CalloutPanelView panel={panel} theme={theme} />;
+      return <CalloutPanelView panel={panel} />;
     case 'table':
-      return <TablePanelView panel={panel} theme={theme} />;
+      return <TablePanelView panel={panel} />;
     case 'comparison':
-      return <ComparisonPanelView panel={panel} theme={theme} />;
+      return <ComparisonPanelView panel={panel} />;
     case 'flow':
-      return <FlowPanelView panel={panel} theme={theme} />;
+      return <FlowPanelView panel={panel} />;
     case 'router':
-      return <RouterPanelView panel={panel} theme={theme} />;
+      return <RouterPanelView panel={panel} />;
     default:
       return null;
   }

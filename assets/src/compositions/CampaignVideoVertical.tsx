@@ -11,7 +11,7 @@ import {VerticalPhoneFrame} from '../components/VerticalPhoneFrame';
 import {VerticalStatStack} from '../components/VerticalStatStack';
 import {getVerticalVideoById} from '../data/videos-vertical';
 import {fonts} from '../design/typography';
-import {palette, themeMap} from '../design/tokens';
+import {motion, palette, spacing} from '../design/tokens';
 import {fadeIn, slideUp} from '../utils/animation';
 
 export type CampaignVideoVerticalProps = {
@@ -29,26 +29,18 @@ const splitDurations = (total: number) => {
   return {hook, proof, detail, outro, transition};
 };
 
-const SectionLabel = ({
-  text,
-  theme,
-}: {
-  text: string;
-  theme: ReturnType<typeof getVerticalVideoById>['theme'];
-}) => {
+const SectionLabel = ({text}: {text: string}) => {
   const frame = useCurrentFrame();
   const opacity = fadeIn(frame, 0, 10);
-  const shift = slideUp(frame, 0, 12, 10);
-  const colors = themeMap[theme];
+  const shift = slideUp(frame, 0, 6, 10);
 
   return (
     <div
       style={{
-        color: colors.accent,
+        color: palette.textMute,
         fontFamily: fonts.mono,
         fontSize: 18,
-        letterSpacing: '0.14em',
-        textTransform: 'uppercase',
+        letterSpacing: '0.02em',
         opacity,
         transform: `translateY(${shift}px)`,
       }}
@@ -58,22 +50,18 @@ const SectionLabel = ({
   );
 };
 
-const CaptionText = ({
-  text,
-}: {
-  text: string;
-}) => {
+const CaptionText = ({text}: {text: string}) => {
   const frame = useCurrentFrame();
   const opacity = fadeIn(frame, 8, 10);
-  const shift = slideUp(frame, 8, 12, 10);
+  const shift = slideUp(frame, 8, motion.rise, 10);
 
   return (
     <div
       style={{
         color: palette.textDim,
         fontFamily: fonts.body,
-        fontSize: 28,
-        lineHeight: 1.3,
+        fontSize: 26,
+        lineHeight: 1.35,
         opacity,
         transform: `translateY(${shift}px)`,
       }}
@@ -87,15 +75,9 @@ const HookScene = ({videoId}: CampaignVideoVerticalProps) => {
   const video = getVerticalVideoById(videoId);
 
   return (
-    <VerticalPhoneFrame theme={video.theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 28, justifyContent: 'center', flex: 1}}>
-        <VerticalHeader
-          number={video.number}
-          kicker="native 9:16"
-          hook={video.hook}
-          subhook={video.subhook}
-          theme={video.theme}
-        />
+    <VerticalPhoneFrame>
+      <div style={{display: 'flex', flexDirection: 'column', gap: spacing.md, justifyContent: 'center', flex: 1}}>
+        <VerticalHeader number={video.number} kicker="9:16" hook={video.hook} subhook={video.subhook} />
       </div>
     </VerticalPhoneFrame>
   );
@@ -105,10 +87,10 @@ const ProofScene = ({videoId}: CampaignVideoVerticalProps) => {
   const video = getVerticalVideoById(videoId);
 
   return (
-    <VerticalPhoneFrame theme={video.theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 24, flex: 1}}>
-        <SectionLabel text={video.proofTitle} theme={video.theme} />
-        <VerticalPanelRenderer panel={video.proofPanel} theme={video.theme} />
+    <VerticalPhoneFrame>
+      <div style={{display: 'flex', flexDirection: 'column', gap: spacing.md, flex: 1}}>
+        <SectionLabel text={video.proofTitle} />
+        <VerticalPanelRenderer panel={video.proofPanel} />
         <CaptionText text={video.proofCaption} />
       </div>
     </VerticalPhoneFrame>
@@ -119,13 +101,13 @@ const DetailScene = ({videoId}: CampaignVideoVerticalProps) => {
   const video = getVerticalVideoById(videoId);
 
   return (
-    <VerticalPhoneFrame theme={video.theme}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 24, flex: 1}}>
-        <SectionLabel text={video.detailTitle} theme={video.theme} />
-        <div style={{display: 'flex', flexDirection: 'column', gap: 20, flex: 1}}>
-          <VerticalPanelRenderer panel={video.detailPanel} theme={video.theme} />
+    <VerticalPhoneFrame>
+      <div style={{display: 'flex', flexDirection: 'column', gap: spacing.md, flex: 1}}>
+        <SectionLabel text={video.detailTitle} />
+        <div style={{display: 'flex', flexDirection: 'column', gap: spacing.md, flex: 1}}>
+          <VerticalPanelRenderer panel={video.detailPanel} />
           <CaptionText text={video.detailCaption} />
-          <VerticalStatStack chips={video.statChips} theme={video.theme} />
+          <VerticalStatStack chips={video.statChips} />
         </div>
       </div>
     </VerticalPhoneFrame>
@@ -136,9 +118,9 @@ const OutroScene = ({videoId}: CampaignVideoVerticalProps) => {
   const video = getVerticalVideoById(videoId);
 
   return (
-    <VerticalPhoneFrame theme={video.theme}>
-      <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 28, flex: 1}}>
-        <VerticalOutro line={video.closeLine} cta={video.closeCta} theme={video.theme} />
+    <VerticalPhoneFrame>
+      <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: spacing.lg, flex: 1}}>
+        <VerticalOutro line={video.closeLine} cta={video.closeCta} />
       </div>
     </VerticalPhoneFrame>
   );

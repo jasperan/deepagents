@@ -1,38 +1,28 @@
 import {useCurrentFrame} from 'remotion';
 
 import {fonts} from '../design/typography';
-import {palette, themeMap, type ThemeName} from '../design/tokens';
+import {palette} from '../design/tokens';
 import {fadeIn, slideUp} from '../utils/animation';
 
-export const VerticalStatStack = ({
-  chips,
-  theme,
-}: {
-  chips: string[];
-  theme: ThemeName;
-}) => {
+export const VerticalStatStack = ({chips}: {chips: string[]}) => {
   const frame = useCurrentFrame();
-  const colors = themeMap[theme];
 
   return (
-    <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+    <div style={{display: 'flex', flexDirection: 'column'}}>
       {chips.map((chip, index) => {
         const opacity = fadeIn(frame, 10 + index * 4, 10);
-        const shift = slideUp(frame, 10 + index * 4, 14, 10);
+        const shift = slideUp(frame, 10 + index * 4, 6, 10);
 
         return (
           <div
             key={chip}
             style={{
-              padding: '14px 18px',
-              borderRadius: 20,
-              background: 'rgba(255,255,255,0.05)',
-              boxShadow: `inset 0 0 0 1px ${colors.accent}`,
-              color: palette.text,
+              color: palette.textDim,
               fontFamily: fonts.mono,
-              fontSize: 18,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
+              fontSize: 22,
+              lineHeight: 1.4,
+              padding: '14px 0',
+              borderTop: `1px solid ${palette.border}`,
               opacity,
               transform: `translateY(${shift}px)`,
             }}

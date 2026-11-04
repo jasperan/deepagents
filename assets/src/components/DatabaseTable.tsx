@@ -1,55 +1,42 @@
 import {useCurrentFrame} from 'remotion';
 
 import {fonts} from '../design/typography';
-import {palette, spacing, themeMap, type ThemeName} from '../design/tokens';
+import {palette, spacing} from '../design/tokens';
 import {fadeIn, slideUp} from '../utils/animation';
-import {GlassPanel} from './GlassPanel';
+import {Panel, PanelLabel} from './Panel';
 
 export const DatabaseTable = ({
   title,
   columns,
   rows,
   highlightRow,
-  theme,
 }: {
   title: string;
   columns: string[];
   rows: string[][];
   highlightRow?: number;
-  theme: ThemeName;
 }) => {
   const frame = useCurrentFrame();
-  const colors = themeMap[theme];
+  const grid = `repeat(${columns.length}, minmax(0, 1fr))`;
 
   return (
-    <GlassPanel
+    <Panel
       style={{
         height: '100%',
-        padding: 28,
+        padding: `${spacing.md}px 28px`,
         display: 'flex',
         flexDirection: 'column',
         gap: spacing.md,
       }}
     >
-      <div
-        style={{
-          color: colors.accent,
-          fontFamily: fonts.mono,
-          fontSize: 18,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-        }}
-      >
-        {title}
-      </div>
+      <PanelLabel>{title}</PanelLabel>
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
-          gap: 12,
-          padding: '12px 16px',
-          borderRadius: 18,
-          background: 'rgba(255,255,255,0.05)',
+          gridTemplateColumns: grid,
+          gap: spacing.md,
+          paddingBottom: 12,
+          borderBottom: `1px solid ${palette.borderStrong}`,
         }}
       >
         {columns.map((column) => (
@@ -58,20 +45,19 @@ export const DatabaseTable = ({
             style={{
               color: palette.textMute,
               fontFamily: fonts.mono,
-              fontSize: 17,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
+              fontSize: 18,
+              letterSpacing: '0.02em',
             }}
           >
             {column}
           </div>
         ))}
       </div>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+      <div style={{display: 'flex', flexDirection: 'column'}}>
         {rows.map((row, rowIndex) => {
           const start = 8 + rowIndex * 6;
           const opacity = fadeIn(frame, start, 10);
-          const shift = slideUp(frame, start, 14, 10);
+          const shift = slideUp(frame, start, 8, 10);
           const isHot = highlightRow === rowIndex;
 
           return (
@@ -79,12 +65,13 @@ export const DatabaseTable = ({
               key={`${rowIndex}-${row.join('-')}`}
               style={{
                 display: 'grid',
-                gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
-                gap: 12,
-                padding: '18px 16px',
-                borderRadius: 20,
-                background: isHot ? 'rgba(248, 0, 0, 0.08)' : 'rgba(255,255,255,0.03)',
-                boxShadow: isHot ? `inset 0 0 0 1px ${colors.accent}` : 'none',
+                gridTemplateColumns: grid,
+                gap: spacing.md,
+                padding: '16px 0',
+                paddingLeft: isHot ? 14 : 0,
+                borderBottom: `1px solid ${palette.border}`,
+                background: isHot ? palette.elevated : 'transparent',
+                boxShadow: isHot ? `inset 2px 0 0 ${palette.accent}` : 'none',
                 opacity,
                 transform: `translateY(${shift}px)`,
               }}
@@ -93,10 +80,10 @@ export const DatabaseTable = ({
                 <div
                   key={`${rowIndex}-${cellIndex}-${cell}`}
                   style={{
-                    color: palette.text,
+                    color: isHot ? palette.text : palette.textDim,
                     fontFamily: cellIndex === 0 ? fonts.mono : fonts.body,
                     fontSize: 22,
-                    lineHeight: 1.3,
+                    lineHeight: 1.35,
                   }}
                 >
                   {cell}
@@ -106,6 +93,6 @@ export const DatabaseTable = ({
           );
         })}
       </div>
-    </GlassPanel>
+    </Panel>
   );
 };
