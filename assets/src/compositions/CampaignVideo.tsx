@@ -123,6 +123,7 @@ const BulletStack = ({bullets, columns = 1}: {bullets: string[]; columns?: numbe
       style={{
         display: 'grid',
         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+        alignContent: 'start',
         gap: spacing.md,
       }}
     >
