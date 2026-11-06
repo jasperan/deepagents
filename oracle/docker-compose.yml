@@ -3,7 +3,7 @@ services:
     image: container-registry.oracle.com/database/free:latest
     profiles: ["freepdb"]
     ports:
-      - "1521:1521"
+      - "127.0.0.1:1521:1521"
     environment:
       ORACLE_PWD: ${DEEPAGENTS_ORACLE_PASSWORD:-DeepAgents2024}
     volumes:
