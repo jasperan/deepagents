@@ -69,6 +69,16 @@ def web_search(
         return {"error": f"Search failed: {e}"}
 
 
+def _safe_output_path(*parts: str, filename: str) -> Path:
+    """Join model-supplied path parts under EXAMPLE_DIR, rejecting any escape."""
+    root = EXAMPLE_DIR.resolve()
+    target = root.joinpath(*parts, filename).resolve()
+    if not target.is_relative_to(root):
+        msg = f"Path {'/'.join(parts)!r} escapes the example directory"
+        raise ValueError(msg)
+    return target
+
+
 @tool
 def generate_cover(prompt: str, slug: str) -> str:
     """Generate a cover image for a blog post.
@@ -89,7 +99,7 @@ def generate_cover(prompt: str, slug: str) -> str:
         for part in response.parts:
             if part.inline_data is not None:
                 image = part.as_image()
-                output_path = EXAMPLE_DIR / "blogs" / slug / "hero.png"
+                output_path = _safe_output_path("blogs", slug, filename="hero.png")
                 output_path.parent.mkdir(parents=True, exist_ok=True)
                 image.save(str(output_path))
                 return f"Image saved to {output_path}"
@@ -120,7 +130,7 @@ def generate_social_image(prompt: str, platform: str, slug: str) -> str:
         for part in response.parts:
             if part.inline_data is not None:
                 image = part.as_image()
-                output_path = EXAMPLE_DIR / platform / slug / "image.png"
+                output_path = _safe_output_path(platform, slug, filename="image.png")
                 output_path.parent.mkdir(parents=True, exist_ok=True)
                 image.save(str(output_path))
                 return f"Image saved to {output_path}"
