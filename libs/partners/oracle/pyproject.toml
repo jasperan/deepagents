@@ -64,6 +64,9 @@ ignore = [
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pytest.mark.asyncio".msg = "asyncio_mode = \"auto\" already collects async tests; do not mark them."
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 

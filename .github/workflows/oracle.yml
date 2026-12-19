@@ -1,0 +1,57 @@
+# Lint, type-check and unit-test the deepagents-oracle partner package.
+#
+# ci.yml only covers the upstream packages, so this fork-owned package gets its own workflow.
+
+name: "🔮 Oracle partner"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "libs/partners/oracle/**"
+      - ".github/workflows/oracle.yml"
+  pull_request:
+    paths:
+      - "libs/partners/oracle/**"
+      - ".github/workflows/oracle.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_FROZEN: "true"
+
+jobs:
+  check:
+    name: "ruff, ty, unit tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: libs/partners/oracle
+    steps:
+      - name: "📋 Checkout Code"
+        uses: actions/checkout@v6
+
+      - name: "🐍 Set up Python 3.11 + UV"
+        uses: "./.github/actions/uv_setup"
+        with:
+          python-version: "3.11"
+          cache-suffix: oracle
+          working-directory: libs/partners/oracle
+
+      - name: "📦 Install Dependencies"
+        run: uv sync --group test
+
+      - name: "🔍 Ruff"
+        run: uv run ruff check .
+
+      - name: "🔍 Types"
+        run: make type
+
+      - name: "🧪 Unit Tests"
+        run: make test PYTEST_EXTRA=-q
